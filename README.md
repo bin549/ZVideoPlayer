@@ -2,6 +2,8 @@
 
 Vue 3 视频、音频播放组件。改这个目录后，引用它的项目重启开发服务即可。
 
+![播放画面](docs/preview.jpg)
+
 ## 接入
 
 ```json
@@ -45,4 +47,17 @@ import { AudioPlayer, VideoPlayer } from '@work/media-player'
 
 `AudioPlayer`：`v-model` 是当前曲目下标。`tracks` 为 `{ id, src, title, subtitle, text, cover }`。没有 `src` 或音频加载失败时，用 `text` 做中文朗读。`accent` 同样默认 `#ff6b00`。
 
-快捷键只在鼠标悬停、焦点或全屏时生效：空格 / K 播放，左右方向键 ±5 秒，J / L ±10 秒，F 全屏，T 剧场，M 静音，0–9 跳到对应百分比。
+## 快捷键
+
+鼠标悬停、焦点在播放器上，或处于全屏时生效。
+
+| 按键 | 作用 |
+| --- | --- |
+| 空格 / K | 播放、暂停 |
+| ← / → | 后退 / 前进 5 秒 |
+| J / L | 后退 / 前进 10 秒 |
+| 0–9 | 跳到对应百分比 |
+| F | 全屏 |
+| T | 剧场模式（`show-theater` 为 `false` 时无效） |
+| M | 静音 |
+| > / < | 加快 / 减慢倍速 |
