@@ -30,3 +30,4 @@ import { AudioPlayer, VideoPlayer } from '@work/media-player'
 ```
 
 `AudioPlayer` 的 `tracks` 为 `{ id, src, title, subtitle, text, cover }`。没有 `src`、或音频加载失败时，用 `text` 做中文朗读。
+# ZVideoPlayer
