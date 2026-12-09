@@ -1,5 +1,5 @@
 {
-  "name": "@work/media-player",
+  "name": "@zeronut/media-player",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",

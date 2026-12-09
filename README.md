@@ -1,26 +1,26 @@
-# @work/media-player
+# @zeronut/media-player
 
-Vue 3 视频、音频播放组件。安装后在项目的 `node_modules` 里，不引用本机目录。
+Vue 3 视频、音频播放组件。
 
 ![播放画面](docs/preview.jpg)
 
 ## 接入
 
 ```bash
-pnpm add @work/media-player@github:bin549/ZVideoPlayer
+pnpm add @zeronut/media-player@github:bin549/ZVideoPlayer
 ```
 
 ```json
 {
   "dependencies": {
-    "@work/media-player": "github:bin549/ZVideoPlayer"
+    "@zeronut/media-player": "github:bin549/ZVideoPlayer"
   }
 }
 ```
 
 ```vue
 <script setup lang="ts">
-import { AudioPlayer, VideoPlayer } from '@work/media-player'
+import { AudioPlayer, VideoPlayer } from '@zeronut/media-player'
 </script>
 
 <template>
