@@ -1,26 +1,19 @@
 # @work/media-player
 
-Vue 3 视频、音频播放组件。改这个目录后，引用它的项目重启开发服务即可。
+Vue 3 视频、音频播放组件。安装后在项目的 `node_modules` 里，不引用本机目录。
 
 ![播放画面](docs/preview.jpg)
 
 ## 接入
 
+```bash
+pnpm add @work/media-player@github:bin549/ZVideoPlayer
+```
+
 ```json
 {
   "dependencies": {
-    "@work/media-player": "file:../../../../plugins/media-player"
-  }
-}
-```
-
-路径按项目到 `/Users/Shared/1_work/plugins/media-player` 的相对位置改。Vite 要排除预构建，并允许读取插件目录（`allow` 会替换默认范围，所以应用根目录也要写上）：
-
-```ts
-optimizeDeps: { exclude: ['@work/media-player'] },
-server: {
-  fs: {
-    allow: [appRoot, '/Users/Shared/1_work/plugins/media-player']
+    "@work/media-player": "github:bin549/ZVideoPlayer"
   }
 }
 ```
