@@ -1,8 +1,8 @@
 # @work/media-player
 
-Vue 3 播放插件。画面和交互合了 stem 课时播放器、sea-video 播放器里已经在用的能力：进度拖动、缓冲、音量、0.25–3 倍速、全屏、剧场模式、进度记忆，以及空格 / K、方向键、J / L、F、M、数字键。
+Vue 3 视频、音频播放组件。改这个目录后，引用它的项目重启开发服务即可。
 
-不依赖 Element Plus、Nuxt 或图标库。改这个目录后，引用它的项目重新安装或重启开发服务即可。
+## 接入
 
 ```json
 {
@@ -12,10 +12,15 @@ Vue 3 播放插件。画面和交互合了 stem 课时播放器、sea-video 播�
 }
 ```
 
-Vite 需要让这个包走源码编译，不要打进预构建：
+路径按项目到 `/Users/Shared/1_work/plugins/media-player` 的相对位置改。Vite 要排除预构建，并允许读取插件目录（`allow` 会替换默认范围，所以应用根目录也要写上）：
 
 ```ts
-optimizeDeps: { exclude: ['@work/media-player'] }
+optimizeDeps: { exclude: ['@work/media-player'] },
+server: {
+  fs: {
+    allow: [appRoot, '/Users/Shared/1_work/plugins/media-player']
+  }
+}
 ```
 
 ```vue
@@ -24,10 +29,20 @@ import { AudioPlayer, VideoPlayer } from '@work/media-player'
 </script>
 
 <template>
-  <VideoPlayer src="/lesson.mp4" progress-key="lesson-1" />
-  <AudioPlayer v-model="index" :tracks="tracks" />
+  <VideoPlayer
+    src="/lesson.mp4"
+    progress-key="lesson-1"
+    accent="#ff6b00"
+    :show-theater="false"
+  />
+  <AudioPlayer v-model="index" :tracks="tracks" progress-key="course-1" accent="#ff6b00" />
 </template>
 ```
 
-`AudioPlayer` 的 `tracks` 为 `{ id, src, title, subtitle, text, cover }`。没有 `src`、或音频加载失败时，用 `text` 做中文朗读。
-# ZVideoPlayer
+## 参数
+
+`VideoPlayer`：`src`、`poster`、`progress-key`（本地记住进度）、`accent`（进度条和音量，默认 `#ff6b00`）、`show-theater`（默认 `true`，为 `false` 时隐藏剧场按钮，T 键也不生效）、`show-info`、`autoplay`。
+
+`AudioPlayer`：`v-model` 是当前曲目下标。`tracks` 为 `{ id, src, title, subtitle, text, cover }`。没有 `src` 或音频加载失败时，用 `text` 做中文朗读。`accent` 同样默认 `#ff6b00`。
+
+快捷键只在鼠标悬停、焦点或全屏时生效：空格 / K 播放，左右方向键 ±5 秒，J / L ±10 秒，F 全屏，T 剧场，M 静音，0–9 跳到对应百分比。

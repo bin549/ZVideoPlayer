@@ -11,11 +11,13 @@ const props = withDefaults(defineProps<{
   text?: string
   cover?: string
   progressKey?: string
+  accent?: string
   autoAdvance?: boolean
   saveInterval?: number
 }>(), {
   tracks: () => [],
   modelValue: 0,
+  accent: '#ff6b00',
   autoAdvance: true,
   saveInterval: 2
 })
@@ -175,6 +177,8 @@ function select(next: number, autoplay = playing.value) {
   emit('change', value)
 }
 
+let audioSeekToken = 0
+
 function seekToPercent(percent: number) {
   const ratio = clamp(percent, 0, 100) / 100
   if (speech.value) {
@@ -185,7 +189,19 @@ function seekToPercent(percent: number) {
   const el = audio.value
   const total = validDuration()
   if (!el || !total) return
-  el.currentTime = ratio * total
+  const next = ratio * total
+  const token = ++audioSeekToken
+  current.value = next
+  seekPercent.value = ratio * 100
+  seeking.value = true
+  const finish = () => {
+    if (token !== audioSeekToken) return
+    seeking.value = false
+    if (audio.value) current.value = audio.value.currentTime
+  }
+  el.addEventListener('seeked', finish, { once: true })
+  el.currentTime = next
+  if (Math.abs(el.currentTime - next) < 0.05) finish()
 }
 
 function seekBy(seconds: number) {
@@ -222,7 +238,6 @@ function onProgressDown(event: PointerEvent) {
   const move = (ev: PointerEvent) => { seekPercent.value = percentFromPointer(ev, bar) }
   const up = () => {
     seekToPercent(seekPercent.value)
-    seeking.value = false
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', up)
   }
@@ -296,7 +311,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="shell" class="mp-audio" @mouseenter="hovered = true" @mouseleave="hovered = false">
+  <section ref="shell" class="mp-audio" :style="{ '--mp-accent': accent }" @mouseenter="hovered = true" @mouseleave="hovered = false">
     <audio
       v-if="track?.src && !speech"
       ref="audio"
@@ -324,6 +339,7 @@ onBeforeUnmount(() => {
     <div class="mp-bar" @pointerdown.prevent="onProgressDown">
       <span class="mp-buffered" :style="{ width: buffered + '%' }" />
       <span class="mp-played" :style="{ width: played + '%' }" />
+      <span class="mp-thumb" :style="{ left: played + '%' }" />
     </div>
     <div class="mp-row">
       <span>{{ formatTime(current) }} / {{ formatTime(duration) }}</span>
@@ -336,7 +352,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <button type="button" @click="setVolume(muted ? 1 : 0)">{{ muted || volume === 0 ? '静音' : '音量' }}</button>
-      <input class="mp-volume" type="range" min="0" max="1" step="0.05" :value="muted ? 0 : volume" aria-label="音量" @input="setVolume(Number(($event.target as HTMLInputElement).value))" />
+      <input class="mp-volume" type="range" min="0" max="1" step="0.05" :value="muted ? 0 : volume" :style="{ '--mp-level': `${(muted ? 0 : volume) * 100}%` }" aria-label="音量" @input="setVolume(Number(($event.target as HTMLInputElement).value))" />
     </div>
     <ol v-if="list.length > 1" class="mp-list">
       <li v-for="(item, itemIndex) in list" :key="item.id">
@@ -354,29 +370,35 @@ onBeforeUnmount(() => {
 <style scoped>
 .mp-audio { padding: 22px; border-radius: 16px; background: #fff; color: #222; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.04); }
 .mp-head, .mp-transport, .mp-row { display: flex; align-items: center; gap: 12px; }
-.mp-cover { display: grid; width: 72px; height: 72px; flex: none; place-items: center; border-radius: 12px; background: #ff6b00 center / cover; color: #fff; font-size: 24px; font-weight: 700; }
+.mp-cover { display: grid; width: 72px; height: 72px; flex: none; place-items: center; border-radius: 12px; background: var(--mp-accent) center / cover; color: #fff; font-size: 24px; font-weight: 700; }
 .mp-meta { min-width: 0; }
 .mp-meta p { margin: 0; color: #888; font-size: 13px; }
 .mp-meta h2 { margin: 4px 0 0; font-size: 22px; }
 .mp-transport { justify-content: center; margin: 18px 0 12px; }
 .mp-transport button, .mp-row button { border: 0; background: transparent; color: #333; cursor: pointer; }
 .mp-transport button:disabled { color: #ccc; cursor: default; }
-.mp-play { min-width: 72px; height: 40px; border-radius: 999px; background: #ff6b00 !important; color: #fff !important; font-weight: 700; }
+.mp-play { min-width: 72px; height: 40px; border-radius: 999px; background: var(--mp-accent) !important; color: #fff !important; font-weight: 700; }
 .mp-bar { position: relative; height: 6px; border-radius: 999px; background: #f0f0f0; cursor: pointer; }
 .mp-buffered, .mp-played { position: absolute; left: 0; top: 0; height: 100%; border-radius: inherit; }
 .mp-buffered { background: #f3d2b8; }
-.mp-played { background: #ff6b00; }
+.mp-played { background: var(--mp-accent); }
+.mp-thumb { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--mp-accent); transform: translate(-50%, -50%); pointer-events: none; }
 .mp-row { margin-top: 8px; color: #666; font-size: 13px; }
 .mp-spacer { flex: 1; }
-.mp-tag { color: #ff6b00; }
+.mp-tag { color: var(--mp-accent); }
 .mp-rate { position: relative; }
 .mp-menu { position: absolute; right: 0; bottom: 28px; z-index: 2; display: grid; min-width: 72px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); }
 .mp-menu button { border: 0; background: transparent; cursor: pointer; }
-.mp-menu button.on { color: #ff6b00; }
-.mp-volume { width: 84px; }
+.mp-menu button.on { color: var(--mp-accent); }
+.mp-volume { width: 84px; height: 4px; margin: 0; accent-color: var(--mp-accent); appearance: none; border: 0; border-radius: 999px; background: linear-gradient(to right, var(--mp-accent) var(--mp-level, 100%), #eee var(--mp-level, 100%)); cursor: pointer; }
+.mp-volume::-webkit-slider-runnable-track { height: 4px; background: transparent; border: 0; }
+.mp-volume::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--mp-accent); }
+.mp-volume::-moz-range-track { height: 4px; background: transparent; border: 0; }
+.mp-volume::-moz-range-progress { height: 4px; background: var(--mp-accent); border: 0; }
+.mp-volume::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--mp-accent); }
 .mp-list { display: grid; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
 .mp-list button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: #f7f7f7; color: #333; text-align: left; cursor: pointer; }
-.mp-list button.on { background: #fff4ec; color: #ff6b00; }
+.mp-list button.on { background: #fff4ec; color: var(--mp-accent); }
 .mp-list em { margin-left: auto; font-style: normal; font-size: 12px; }
 .mp-text { margin: 16px 0 0; color: #444; line-height: 1.8; white-space: pre-wrap; }
 </style>
